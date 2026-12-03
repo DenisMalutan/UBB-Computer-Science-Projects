@@ -6,3 +6,6 @@
 *.pdf
 *.ppt
 *.pptx
+
+# Year 1 materials are published
+!/Year 1/**/*.pdf
