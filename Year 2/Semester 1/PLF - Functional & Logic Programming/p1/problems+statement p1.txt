@@ -1,0 +1,334 @@
+1.
+a. Write a predicate to determine the lowest common multiple of a list formed from integer numbers.
+b. Write a predicate to add a value v after 1-st, 2-nd, 4-th, 8-th, … element in a list.
+
+
+%
+
+
+% gcd(+A, +B, -Result)
+gcd(A, 0, A) :- !.
+gcd(A, B, R) :-
+    B > 0,
+    Rem is A mod B,
+    gcd(B, Rem, R).
+
+% lcm(+A, +B, -Result)
+lcm(A, B, R) :-
+    gcd(A, B, G),
+    R is (A * B) // G.
+
+% lcm_list(+List, -Result)
+% Base case: The LCM of a single-element list is the element itself.
+lcm_list([X], X) :- !.
+
+% Recursive step: LCM of the head and the LCM of the tail.
+lcm_list([H|T], R) :-
+    lcm_list(T, TailLCM),
+    lcm(H, TailLCM, R).
+
+
+
+
+
+
+
+
+
+
+
+
+2.
+a. Write a predicate to remove all occurrences of a certain atom from a list.
+b. Define a predicate to produce a list of pairs (atom n) from an initial list of atoms. In this initial list atom has 
+n occurrences.
+Eg.: numberatom([1, 2, 1, 2, 1, 3, 1], X) => X = [[1, 4], [2, 2], [3, 1]].
+
+
+
+%
+
+
+
+% --- Part A: Remove all occurrences of an atom from a list ---
+
+% remove_all(+Atom, +List, -Result)
+remove_all(_, [], []).
+remove_all(A, [H|T], R) :-
+    H == A, !,
+    remove_all(A, T, R).
+remove_all(A, [H|T], [H|R]) :-
+    remove_all(A, T, R).
+
+% --- Helper Predicate: Count occurrences of an atom in a list ---
+
+% count_occ(+Atom, +List, -Count)
+count_occ(_, [], 0).
+count_occ(A, [H|T], C) :-
+    H == A, !,
+    count_occ(A, T, RestC),
+    C is RestC + 1.
+count_occ(A, [_|T], C) :-
+    count_occ(A, T, C).
+
+% --- Part B: Produce a list of pairs [Atom, Count] ---
+
+% numberatom(+List, -Result)
+numberatom([], []).
+numberatom([H|T], [[H, Count]|R]) :-
+    count_occ(H, [H|T], Count),
+    remove_all(H, T, RestT),
+    numberatom(RestT, R).
+
+
+
+
+
+
+
+
+3.
+a. Define a predicate to remove from a list all repetitive elements. 
+Eg.: l=[1,2,1,4,1,3,4] => l=[2,3])
+b. Remove all occurrence of a maximum value from a list on integer numbers.
+
+
+
+
+% --- Shared Helper: Remove all occurrences of an element ---
+
+% remove_all(+Elem, +List, -Result)
+remove_all(_, [], []).
+remove_all(E, [H|T], R) :-
+    H =:= E, !,
+    remove_all(E, T, R).
+remove_all(E, [H|T], [H|R]) :-
+    remove_all(E, T, R).
+
+% --- Part A: Remove all repetitive elements from a list ---
+
+% count_occ(+Elem, +List, -Count)
+count_occ(_, [], 0).
+count_occ(E, [H|T], C) :-
+    H =:= E, !,
+    count_occ(E, T, RestC),
+    C is RestC + 1.
+count_occ(E, [_|T], C) :-
+    count_occ(E, T, C).
+
+% remove_repetitive(+List, -Result)
+remove_repetitive([], []).
+remove_repetitive([H|T], R) :-
+    count_occ(H, T, C),
+    C > 0, !,
+    remove_all(H, T, CleanT),
+    remove_repetitive(CleanT, R).
+remove_repetitive([H|T], [H|R]) :-
+    remove_repetitive(T, R).
+
+% --- Part B: Remove all occurrences of the maximum value ---
+
+% max_elem(+List, -Max)
+max_elem([X], X) :- !.
+max_elem([H|T], H) :-
+    max_elem(T, MaxT),
+    H >= MaxT, !.
+max_elem([_|T], MaxT) :-
+    max_elem(T, MaxT).
+
+% remove_max(+List, -Result)
+remove_max([], []) :- !.
+remove_max(L, R) :-
+    max_elem(L, Max),
+    remove_all(Max, L, R).
+
+
+
+
+
+
+
+
+
+
+
+4.
+a. Write a predicate to determine the difference of two sets.
+b. Write a predicate to add value 1 after every even element from a list.
+
+
+% --- Part A: Difference of two sets (A \ B) ---
+
+% contains(+Elem, +List)
+contains(E, [H|_]) :-
+    E == H, !.
+contains(E, [_|T]) :-
+    contains(E, T).
+
+% set_diff(+SetA, +SetB, -Result)
+set_diff([], _, []).
+set_diff([H|T], B, R) :-
+    contains(H, B), !,
+    set_diff(T, B, R).
+set_diff([H|T], B, [H|R]) :-
+    set_diff(T, B, R).
+
+% --- Part B: Add value 1 after every even element ---
+
+% add_after_even(+List, -Result)
+add_after_even([], []).
+add_after_even([H|T], [H, 1 | R]) :-
+    H mod 2 =:= 0, !,
+    add_after_even(T, R).
+add_after_even([H|T], [H | R]) :-
+    add_after_even(T, R).
+
+
+
+
+
+
+
+
+5.
+a. Write a predicate to compute the union of two sets.
+b. Write a predicate to determine the set of all the pairs of elements in a list. 
+Eg.: L = [a b c d] => [[a b] [a c] [a d] [b c] [b d] [c d]].
+?- set_union([1, 2, 3], [2, 3, 4, 5], R).
+?- all_pairs([a, b, c, d], R).
+
+% --- Part A: Union of two sets (A U B) ---
+
+% contains(+Elem, +List)
+contains(E, [H|_]) :-
+    E == H, !.
+contains(E, [_|T]) :-
+    contains(E, T).
+
+% set_union(+SetA, +SetB, -Result)
+set_union([], B, B).
+set_union([H|T], B, R) :-
+    contains(H, B), !,
+    set_union(T, B, R).
+set_union([H|T], B, [H|R]) :-
+    set_union(T, B, R).
+
+% --- Part B: Set of all pairs of elements in a list ---
+
+% pairs_with(+Elem, +List, -Pairs)
+% Pairs Elem with every element in List.
+pairs_with(_, [], []).
+pairs_with(E, [H|T], [[E, H]|R]) :-
+    pairs_with(E, T, R).
+
+% append_list(+List1, +List2, -Result)
+% Concatenates two lists.
+append_list([], L, L).
+append_list([H|T], L, [H|R]) :-
+    append_list(T, L, R).
+
+% all_pairs(+List, -Result)
+all_pairs([], []).
+all_pairs([H|T], R) :-
+    pairs_with(H, T, HPairs),
+    all_pairs(T, RestPairs),
+    append_list(HPairs, RestPairs, R).
+
+
+
+
+
+
+
+
+
+
+
+6.
+a. Write a predicate to test if a list is a set.
+b. Write a predicate to remove the first three occurrences of an element in a list. If the element occurs less 
+than three times, all occurrences will be removed.
+
+?- is_set([1, 2, 3, 4]).
+
+
+
+% --- Part A: Test if a list is a set ---
+
+% contains(+Elem, +List)
+contains(E, [H|_]) :-
+    E == H, !.
+contains(E, [_|T]) :-
+    contains(E, T).
+
+% is_set(+List)
+is_set([]).
+is_set([H|T]) :-
+    \+ contains(H, T),
+    is_set(T).
+
+% --- Part B: Remove the first 3 occurrences of an element ---
+
+% remove_k(+Elem, +K, +List, -Result)
+% Base case 1: empty list (handles lists with fewer than K occurrences).
+remove_k(_, _, [], []) :- !.
+
+% Base case 2: already removed K occurrences; keep the rest of the list as-is.
+remove_k(_, 0, L, L) :- !.
+
+% Recursive case 1: Head matches Elem; skip it and decrement K.
+remove_k(E, K, [H|T], R) :-
+    H == E, !,
+    K1 is K - 1,
+    remove_k(E, K1, T, R).
+
+% Recursive case 2: Head does not match Elem; keep it and continue.
+remove_k(E, K, [H|T], [H|R]) :-
+    remove_k(E, K, T, R).
+
+% remove_first_three(+Elem, +List, -Result)
+% Wrapper predicate starting with K = 3.
+remove_first_three(E, L, R) :-
+    remove_k(E, 3, L, R).
+
+
+
+
+
+
+
+
+
+
+7.
+a. Write a predicate to compute the intersection of two sets.
+b. Write a predicate to create a list (m, ..., n) of all integer numbers from the interval [m, n]
+
+
+
+% --- Part A: Intersection of two sets (A ∩ B) ---
+
+% contains(+Elem, +List)
+contains(E, [H|_]) :-
+    E == H, !.
+contains(E, [_|T]) :-
+    contains(E, T).
+
+% set_intersection(+SetA, +SetB, -Result)
+set_intersection([], _, []).
+set_intersection([H|T], B, [H|R]) :-
+    contains(H, B), !,
+    set_intersection(T, B, R).
+set_intersection([_|T], B, R) :-
+    set_intersection(T, B, R).
+
+% --- Part B: Create a list of integers in [m, n] ---
+
+% interval_list(+M, +N, -Result)
+interval_list(M, N, []) :-
+    M > N, !.
+interval_list(M, N, [M|R]) :-
+    M1 is M + 1,
+    interval_list(M1, N, R).
+
+

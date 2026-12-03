@@ -1,0 +1,6 @@
+10. 
+a. For a list of integer numbers, define a predicate to write twice in list every prime number.
+b. For a heterogeneous list, formed from integer numbers and list of numbers, define a predicate to write in 
+every sublist twice every prime number.
+Eg.: [1, [2, 3], 4, 5, [1, 4, 6], 3, [1, 3, 7, 9, 10], 5] =>
+[1, [2, 2, 3, 3], 4, 5, [1, 4, 6], 3, [1, 3, 3, 7, 7, 9, 10], 5]

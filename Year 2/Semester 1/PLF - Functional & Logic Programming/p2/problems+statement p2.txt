@@ -1,0 +1,236 @@
+1. 
+a. Sort a list with removing the double values. E.g.: [4 2 6 2 3 4] --> [2 3 4 6]
+b. For a heterogeneous list, formed from integer numbers and list of numbers, write a predicate to sort every 
+sublist with removing the doubles.
+Eg.: [1, 2, [4, 1, 4], 3, 6, [7, 10, 1, 3, 9], 5, [1, 1, 1], 7] =>
+[1, 2, [1, 4], 3, 6, [1, 3, 7, 9, 10], 5, [1], 7].
+
+
+
+
+% --- Part A: Sort a list and remove duplicates ---
+
+% insert_unique(+Elem, +SortedList, -Result)
+% Inserts Elem into an already sorted list without allowing duplicates.
+insert_unique(E, [], [E]).
+insert_unique(E, [H|T], [H|T]) :-
+    E =:= H, !.
+insert_unique(E, [H|T], [E, H|T]) :-
+    E < H, !.
+insert_unique(E, [H|T], [H|R]) :-
+    E > H,
+    insert_unique(E, T, R).
+
+% sort_unique(+List, -Result)
+% Recursively sorts the tail and inserts the head into its proper place.
+sort_unique([], []).
+sort_unique([H|T], R) :-
+    sort_unique(T, SortedT),
+    insert_unique(H, SortedT, R).
+
+% --- Part B: Sort every sublist in a heterogeneous list ---
+
+% sort_hetero(+List, -Result)
+sort_hetero([], []).
+sort_hetero([H|T], [SortedH|R]) :-
+    is_list(H), !,
+    sort_unique(H, SortedH),
+    sort_hetero(T, R).
+sort_hetero([H|T], [H|R]) :-
+    sort_hetero(T, R).
+
+
+
+
+
+
+
+
+
+
+
+
+2. 
+a. Sort a list with keeping double values in resulted list. E.g.: [4 2 6 2 3 4] --> [2 2 3 4 4 6]
+b. For a heterogeneous list, formed from integer numbers and list of numbers, write a predicate to sort every 
+sublist, keeping the doubles.
+Eg.: [1, 2, [4, 1, 4], 3, 6, [7, 10, 1, 3, 9], 5, [1, 1, 1], 7] =>
+[1, 2, [1, 4, 4], 3, 6, [1, 3, 7, 9, 10], 5, [1, 1, 1], 7].
+
+
+
+
+
+% --- Part A: Sort a list while keeping duplicates ---
+
+% insert_keep(+Elem, +SortedList, -Result)
+% Inserts Elem into an already sorted list, preserving duplicates.
+insert_keep(E, [], [E]).
+insert_keep(E, [H|T], [E, H|T]) :-
+    E =< H, !.
+insert_keep(E, [H|T], [H|R]) :-
+    E > H,
+    insert_keep(E, T, R).
+
+% sort_keep(+List, -Result)
+% Recursively sorts the tail and inserts the head into its proper place.
+sort_keep([], []).
+sort_keep([H|T], R) :-
+    sort_keep(T, SortedT),
+    insert_keep(H, SortedT, R).
+
+% --- Part B: Sort every sublist in a heterogeneous list, keeping duplicates ---
+
+% sort_hetero(+List, -Result)
+sort_hetero([], []).
+sort_hetero([H|T], [SortedH|R]) :-
+    is_list(H), !,
+    sort_keep(H, SortedH),
+    sort_hetero(T, R).
+sort_hetero([H|T], [H|R]) :-
+    sort_hetero(T, R).
+
+
+
+
+
+
+
+3.
+a. Merge two sorted lists with removing the double values.
+b. For a heterogeneous list, formed from integer numbers and list of numbers, merge all sublists with removing 
+the double values.
+[1, [2, 3], 4, 5, [1, 4, 6], 3, [1, 3, 7, 9, 10], 5, [1, 1, 11], 8] =>
+[1, 2, 3, 4, 6, 7, 9, 10, 11].
+
+
+
+% --- Part A: Merge two sorted lists and remove duplicates ---
+
+% merge_sorted(+List1, +List2, -Result)
+% Merges two sorted lists, skipping duplicates that appear in both lists.
+merge_sorted([], L, L) :- !.
+merge_sorted(L, [], L) :- !.
+merge_sorted([H1|T1], [H2|T2], [H1|R]) :-
+    H1 < H2, !,
+    merge_sorted(T1, [H2|T2], R).
+merge_sorted([H1|T1], [H2|T2], [H2|R]) :-
+    H1 > H2, !,
+    merge_sorted([H1|T1], T2, R).
+merge_sorted([H1|T1], [H2|T2], [H1|R]) :-
+    H1 =:= H2,
+    merge_sorted(T1, T2, R).
+
+% remove_doubles(+SortedList, -Result)
+% Removes consecutive duplicate elements from a sorted list.
+remove_doubles([], []).
+remove_doubles([X], [X]) :- !.
+remove_doubles([X, Y|T], R) :-
+    X =:= Y, !,
+    remove_doubles([Y|T], R).
+remove_doubles([X, Y|T], [X|R]) :-
+    remove_doubles([Y|T], R).
+
+% merge_unique(+List1, +List2, -Result)
+% Wrapper that merges two sorted lists and guarantees no duplicates remain.
+merge_unique(L1, L2, R) :-
+    merge_sorted(L1, L2, Merged),
+    remove_doubles(Merged, R).
+
+% --- Part B: Merge all sublists of a heterogeneous list without duplicates ---
+
+% merge_hetero(+List, -Result)
+merge_hetero([], []).
+merge_hetero([H|T], R) :-
+    is_list(H), !,
+    merge_hetero(T, MergedT),
+    merge_unique(H, MergedT, R).
+merge_hetero([_|T], R) :-
+    merge_hetero(T, R).
+
+
+
+
+
+
+
+
+
+
+
+
+
+4. 
+a. Write a predicate to determine the sum of two numbers written in list representation.
+b. For a heterogeneous list, formed from integer numbers and list of digits, write a predicate to compute the 
+sum of all numbers represented as sublists.
+Eg.: [1, [2, 3], 4, 5, [6, 7, 9], 10, 11, [1, 2, 0], 6] => [8, 2, 2].
+
+
+
+
+
+
+
+% --- Helper: Reverse a list ---
+
+% reverse_aux(+List, +Acc, -Result)
+reverse_aux([], Acc, Acc).
+reverse_aux([H|T], Acc, R) :-
+    reverse_aux(T, [H|Acc], R).
+
+% reverse_list(+List, -Result)
+reverse_list(L, R) :-
+    reverse_aux(L, [], R).
+
+% --- Part A: Sum of two numbers in list representation ---
+
+% add_rev(+RevL1, +RevL2, +Carry, -RevSum)
+add_rev([], [], 0, []) :- !.
+add_rev([], [], C, [C]) :-
+    C > 0, !.
+add_rev([H|T], [], C, [D|R]) :- !,
+    S is H + C,
+    D is S mod 10,
+    C1 is S // 10,
+    add_rev(T, [], C1, R).
+add_rev([], [H|T], C, [D|R]) :- !,
+    S is H + C,
+    D is S mod 10,
+    C1 is S // 10,
+    add_rev([], T, C1, R).
+add_rev([H1|T1], [H2|T2], C, [D|R]) :-
+    S is H1 + H2 + C,
+    D is S mod 10,
+    C1 is S // 10,
+    add_rev(T1, T2, C1, R).
+
+% sum_lists(+L1, +L2, -Result)
+sum_lists(L1, L2, R) :-
+    reverse_list(L1, Rev1),
+    reverse_list(L2, Rev2),
+    add_rev(Rev1, Rev2, 0, RevSum),
+    reverse_list(RevSum, R).
+
+% --- Part B: Sum of all sublists in a heterogeneous list ---
+
+% sum_hetero(+List, -Result)
+sum_hetero([], []).
+sum_hetero([H|T], R) :-
+    is_list(H), !,
+    sum_hetero(T, SumT),
+    sum_lists(H, SumT, R).
+sum_hetero([_|T], R) :-
+    sum_hetero(T, R).
+
+
+
+
+
+
+
+
+
+
+
+

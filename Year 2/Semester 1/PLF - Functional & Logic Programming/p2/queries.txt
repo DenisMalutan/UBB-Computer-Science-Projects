@@ -1,0 +1,24 @@
+consult('c:/prolog/p2.pl').
+
+
+Part A - 
+a. For a list of integer numbers, define a predicate to write twice in list every prime number
+
+?- duplicate_primes([1, 2, 3, 4, 5, 6, 7], Result).
+
+R: Result = [1, 2, 2, 3, 3, 4, 5, 5, 6, 7, 7].
+
+Part B - 
+b. For a heterogeneous list, formed from integer numbers and list of numbers, define a predicate to write in 
+every sublist twice every prime number
+
+?- process_hetero([1, [2, 3], 4, 5, [1, 4, 6], 3, [1, 3, 7, 9, 10], 5], Result).
+
+R: Result = [1, [2, 2, 3, 3], 4, 5, [1, 4, 6], 3, [1, 3, 3, 7, 7, 9, 10], 5].
+
+
+
+
+
+------- for [...] problem ------
+(!) set_prolog_flag(answer_write_options,[queted(true), portray(true), max_depth(0), spacing(next_argument)]).
