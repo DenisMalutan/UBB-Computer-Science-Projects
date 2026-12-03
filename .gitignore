@@ -1,0 +1,8 @@
+# Installers and disk images (too large for GitHub)
+*.iso
+*.exe
+
+# Course materials (lectures, handouts): not published
+*.pdf
+*.ppt
+*.pptx
